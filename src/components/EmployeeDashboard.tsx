@@ -18,29 +18,49 @@ function EmployeeDashboard() {
   const [name, setName] = useState("");
   const [role, setRole] = useState("");
   const [department, setDepartment] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [isEditing, setIsEditing] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
   const addEmployee = () => {
     if (!name || !role || !department) {
       alert("Please fill all fields");
       return;
     }
     const newEmployee = {
-      id: Date.now(),
+      id: editingId || Date.now(),
       name,
       role,
       department,
     };
-
     setEmployees([...employees, newEmployee]);
-
+    setEditingId(null);
+    setIsEditing(false);
     setName("");
     setRole("");
     setDepartment("");
+  };
+  const filteredEmployees = employees.filter((employee) =>
+    employee.name.toLowerCase().includes(searchTerm.toLowerCase()),
+  );
+  const deleteEmployee = (id: number) => {
+    setEmployees(employees.filter((employee) => employee.id !== id));
+  };
+  const editEmployee = (id: number) => {
+    const employeeToEdit = employees.find((employee) => employee.id === id);
+    if (employeeToEdit) {
+      setIsEditing(true);
+      setEditingId(id);
+      setName(employeeToEdit.name);
+      setRole(employeeToEdit.role);
+      setDepartment(employeeToEdit.department);
+      deleteEmployee(id);
+    }
   };
   return (
     <div className="p-4">
       <h2 className="text-xl font-bold mb-4">Employee Dashboard</h2>
       <form
-        className="bg-white text-black p-6 rounded-lg shadow-md flex flex-col gap-4 mb-6"
+        className="bg-white text-black p-6 rounded-lg shadow-md flex flex-row gap-4 mb-6"
         onSubmit={(e) => {
           e.preventDefault();
           addEmployee();
@@ -74,13 +94,22 @@ function EmployeeDashboard() {
           type="submit"
           className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition"
         >
-          Add Employee
+          {isEditing ? "Update Employee" : "Add Employee"}
         </button>
       </form>
-      {employees.map((employee) => (
+      <div className="flex justify-end mb-4 col-md-12">
+        <input
+          type="text"
+          placeholder="Search Employee"
+          className="col-md-3 border border-gray-300 rounded-md p-2 mb-4 focus:outline-none focus:ring-2 focus:ring-blue-400 w-full"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+      </div>
+      {filteredEmployees.map((employee) => (
         <div
           key={employee.name}
-          className="border border-gray-300 rounded-lg p-4 m-4 shadow-lg bg-white text-black"
+          className="border border-gray-300 rounded-lg p-4 m-4 shadow-lg bg-white text-black flex flex-row justify-between items-center"
         >
           <h3 className="text-lg font-semibold">{employee.name}</h3>
           <p>
@@ -89,9 +118,23 @@ function EmployeeDashboard() {
           <p>
             <strong>Department:</strong> {employee.department}
           </p>
+          <button
+            type="button"
+            className="bg-yellow-400 text-white px-4 py-1 rounded-md hover:bg-yellow-600 transition"
+            onClick={() => editEmployee(employee.id)}
+          >
+            Edit
+          </button>
+          <button
+            type="button"
+            className="bg-red-400 text-white px-4 py-1 rounded-md hover:bg-red-600 transition"
+            onClick={() => deleteEmployee(employee.id)}
+          >
+            Delete
+          </button>
         </div>
       ))}
-      <p>Count: {employees.length}</p>
+      <p>Count: {filteredEmployees.length}</p>
     </div>
   );
 }
